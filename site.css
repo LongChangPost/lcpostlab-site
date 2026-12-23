@@ -257,8 +257,9 @@ dialog p{font-size:16px;margin-top:16px;color:var(--muted)}
  .intro{padding:52px 0 0}
  h1{font-size:clamp(35px,11.5vw,66px);margin:20px 0;line-height:1.035}
  :lang(zh) h1{font-size:clamp(34px,10.9vw,60px)}
- .intro .pitch,:lang(zh) .intro .pitch{max-width:30em}
- :lang(zh) .intro .pitch{text-wrap:pretty}.intro .state{letter-spacing:.01em}
+ .intro .pitch,:lang(zh) .intro .pitch{max-width:30em;text-wrap:balance}
+ :lang(zh) .intro .pitch{white-space:pre-line}
+ .intro .state{letter-spacing:.01em}
  .hero-links{margin-top:24px;gap:10px}
  .hero-links .button{min-height:46px}
  .hero-links .ic{width:16px;height:16px}
@@ -355,5 +356,6 @@ dialog p{font-size:16px;margin-top:16px;color:var(--muted)}
 @media(max-width:355px){
  .intro .hero-links .button{padding-inline:9px;gap:4px}
  :lang(zh) .intro .hero-links .button{padding-inline:13px}
+ :lang(zh) .intro .pitch{font-size:clamp(14px,4.5vw,15.5px)}
 }
 .demo{scroll-margin-top:12px}
