@@ -189,11 +189,6 @@ footer .ic{transform:rotate(180deg);width:15px}
 .demo .hint{display:flex;gap:8px;font-size:14px;line-height:1.6;color:#b8c9f5}
 .demo .hint .ic{margin-top:2px}
 .demo .warn{color:#ffafa6;margin-top:12px;display:block}
-.ledger{border-top:1px solid var(--line);border-bottom:0}
-.ledger summary{font-size:15px;color:#e3e7ee;padding:16px 0}
-.ledger p{font-size:14px}
-.ledger .record{margin:12px 0}
-.demo .footnote{font-size:13px;color:var(--muted)}
 dialog{background:#121419;color:var(--ink);border:1px solid #343942;padding:32px;border-radius:16px;width:min(92%,476px);overscroll-behavior:contain}
 dialog::backdrop{background:#000b;backdrop-filter:blur(8px)}
 .dialog-head,.email{justify-content:space-between}
@@ -327,14 +322,6 @@ dialog p{font-size:16px;margin-top:16px;color:var(--muted)}
 
 .demo-head #role-tag{color:#b4caff;font-size:13px;font-weight:500;padding-left:12px;border-left:1px solid #3d434c}
 .demo-body h3:focus-visible{outline-offset:4px}
-.ledger-input{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
-.ledger-input label{color:var(--muted);font-size:14px}
-.ledger-input input{margin-top:6px;color:white;width:100%;min-height:44px;background:#0a0c10;border:1px solid #414853;border-radius:6px;font:500 16px/1.2 var(--sans);padding:8px;font-variant-numeric:tabular-nums}
-.ledger-input input[aria-invalid=true]{border-color:#ff8e89}
-.ledger-output{min-height:80px}
-.ledger-output .warn{padding-bottom:12px}
-.ledger[open]{padding-bottom:12px}
-.ledger .footnote{margin-top:8px}
 
 @media(max-width:480px){
  .demo-head #role-tag{font-size:12px;padding-left:8px}
@@ -343,8 +330,9 @@ dialog p{font-size:16px;margin-top:16px;color:var(--muted)}
  .demo-head b{font-size:12px}
  .demo-head button{font-size:12px;gap:5px}
  .demo .button{padding-inline:12px}
- .ledger-input{gap:8px}
- .ledger-input label{font-size:13px}
+ dialog{padding:20px}
+ .email{padding-left:10px}
+ .email a{font-size:14px}
  :lang(zh) .intro .pitch{letter-spacing:0;line-height:1.75}
  :lang(zh) .hero-links .button{padding-inline:16px;font-size:14px}
 }
