@@ -46,12 +46,16 @@ layers.addEventListener('click',()=>{art.classList.toggle('separated');updateLay
 
 function trackLogo(){
   const model=art.querySelector('.model');
+  const turn=art.querySelector('.turn');
+  const clamp=value=>Math.max(-1,Math.min(1,value));
+  let gesture=null,blocked=false,returnTimer=0,tapSide=1;
   // Reuse the local face texture for the reflection, including in the offline page.
   model.querySelector('.glint').style.maskImage='url("'+model.querySelector('.face').src+'")';
   let x=0,y=0,goalX=0,goalY=0,frame=0,last=0;
   function draw(now){
     const elapsed=last?Math.min(64,now-last):16;
-    const amount=1-Math.exp(-elapsed/78);
+    const response=gesture?.dragging?32:(goalX===0 && goalY===0?112:78);
+    const amount=1-Math.exp(-elapsed/response);
     x+=(goalX-x)*amount;
     y+=(goalY-y)*amount;
     const settled=Math.max(Math.abs(goalX-x),Math.abs(goalY-y))<.001;
@@ -66,28 +70,89 @@ function trackLogo(){
     if(!frame && (x!==u || y!==v))frame=requestAnimationFrame(draw);
   }
   function follow(event){
-    if(event.pointerType!=='mouse' || reduce.matches)return;
+    if(event.pointerType!=='mouse' || reduce.matches || gesture || returnTimer)return;
     model.classList.add('lit');
     // Measure the fixed area so the moving artwork cannot move its own hit target.
     const rect=art.getBoundingClientRect();
-    const axis=value=>Math.max(-1,Math.min(1,(value-.5)*2.4));
+    const axis=value=>clamp((value-.5)*2.4);
     aim(axis((event.clientX-rect.left)/rect.width),axis((event.clientY-rect.top)/rect.height));
   }
+  function cancelReturn(){
+    clearTimeout(returnTimer);
+    returnTimer=0;
+  }
   function center(){
+    cancelReturn();
+    if(gesture)blocked=true;
+    gesture=null;
     model.classList.remove('lit');
     aim(0,0);
   }
   function reset(){
+    center();
     cancelAnimationFrame(frame);
     frame=last=x=y=goalX=goalY=0;
-    model.classList.remove('lit');
     model.style.removeProperty('--mx');
     model.style.removeProperty('--my');
   }
+  // Keep the hit area fixed. Native vertical scrolling and pinch zoom stay available.
+  turn.hidden=false;
+  turn.addEventListener('pointerdown',event=>{
+    if(reduce.matches || !event.isPrimary || event.button!==0)return;
+    cancelReturn();
+    blocked=false;
+    gesture={id:event.pointerId,left:event.clientX,top:event.clientY,
+      startX:x,startY:y,travel:Math.min(112,turn.clientWidth*.27),dragging:false};
+    turn.setPointerCapture(event.pointerId);
+  });
+  function drag(event){
+    const g=gesture;
+    if(!g || g.id!==event.pointerId)return;
+    const dx=event.clientX-g.left,dy=event.clientY-g.top;
+    if(!g.dragging){
+      if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+      if(Math.abs(dy)>=Math.abs(dx)){center();return}
+      g.dragging=true;
+      blocked=true;
+      model.classList.add('lit');
+    }
+    aim(clamp(g.startX+dx/g.travel),clamp(g.startY+dy/g.travel*.75));
+  }
+  turn.addEventListener('pointermove',drag);
+  turn.addEventListener('pointerup',event=>{
+    if(gesture?.id!==event.pointerId)return;
+    drag(event);
+    if(!gesture)return;
+    // Let even a short flick reach its angle before easing back.
+    const wasDragging=gesture.dragging;
+    gesture=null;
+    if(wasDragging)returnTimer=setTimeout(center,85);
+    else center();
+  });
+  function interrupt(event){
+    if(gesture?.id===event.pointerId)center();
+  }
+  turn.addEventListener('pointercancel',interrupt);
+  turn.addEventListener('lostpointercapture',interrupt);
+  window.addEventListener('pointerdown',event=>{
+    if(gesture && gesture.id!==event.pointerId)center();
+  },{capture:true,passive:true});
+  turn.addEventListener('click',event=>{
+    if(reduce.matches || (event.detail && blocked))return;
+    cancelReturn();
+    model.classList.add('lit');
+    aim(tapSide,-.56);
+    tapSide*=-1;
+    returnTimer=setTimeout(center,310);
+  });
   art.addEventListener('pointerenter',follow);
   art.addEventListener('pointermove',follow);
-  art.addEventListener('pointerleave',center);
-  art.addEventListener('pointercancel',center);
+  art.addEventListener('pointerleave',event=>{
+    if(event.pointerType==='mouse' && !gesture && !returnTimer)center();
+  });
+  art.addEventListener('pointercancel',event=>{
+    if(event.pointerType==='mouse')center();
+  });
   window.addEventListener('blur',center);
   window.addEventListener('resize',center);
   window.addEventListener('scroll',center,{passive:true});
