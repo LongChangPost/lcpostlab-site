@@ -1,214 +1,173 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" id="top">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LC Post Lab — Practical AI tooling & workflow automation</title>
-<meta name="description" content="LC Post Lab builds practical AI tooling, workflow automation, and visual/OCR operational software for high-frequency service teams.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235e6ad2'/%3E%3Cpath d='M10 8h4v12h8v4H10z' fill='%23fff'/%3E%3C/svg%3E">
-<meta property="og:title" content="LC Post Lab">
-<meta property="og:description" content="Practical AI tooling, workflow automation, and visual/OCR operational software.">
-<meta property="og:url" content="https://lcpostlab.com">
-<meta name="theme-color" content="#010102">
-<style>
-  :root{
-    --canvas:#010102; --surface-1:#0f1011; --surface-2:#141516;
-    --ink:#f7f8f8; --ink-muted:#d0d6e0; --ink-subtle:#8a8f98; --ink-tertiary:#62666d;
-    --hairline:#23252a; --hairline-strong:#34343a;
-    --accent:#5e6ad2; --accent-hover:#828fff; --success:#27a644;
-    --sans:Inter,"Inter var",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Noto Sans SC",sans-serif;
-    --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
-  }
-  *,*::before,*::after{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--canvas);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
-  a{color:inherit;text-decoration:none}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-  header{position:sticky;top:0;z-index:10;backdrop-filter:saturate(180%) blur(12px);background:rgba(1,1,2,.72);border-bottom:1px solid var(--hairline)}
-  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.02em}
-  .mark{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700}
-  .nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
-  .nav ul a{color:var(--ink-subtle);font-size:14px;transition:color .15s}
-  .nav ul a:hover{color:var(--ink)}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:8px;font-size:14px;font-weight:500;transition:background .15s,border-color .15s}
-  .btn-primary{background:var(--accent);color:#fff}
-  .btn-primary:hover{background:var(--accent-hover)}
-  .btn-secondary{background:var(--surface-1);border:1px solid var(--hairline-strong);color:var(--ink)}
-  .btn-secondary:hover{border-color:var(--ink-tertiary)}
-  .hero{padding:128px 0 96px;position:relative;overflow:hidden}
-  .hero::before{content:"";position:absolute;inset:-40% 20% auto -10%;height:520px;background:radial-gradient(closest-side,rgba(94,106,210,.22),transparent 70%);pointer-events:none}
-  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;letter-spacing:.03em;color:var(--ink-muted);border:1px solid var(--hairline-strong);border-radius:9999px;padding:4px 12px;background:var(--surface-1)}
-  .dot{width:6px;height:6px;border-radius:50%;background:var(--success)}
-  h1{font-size:clamp(40px,6.4vw,72px);line-height:1.05;letter-spacing:-.035em;font-weight:600;margin:24px 0 20px;max-width:880px}
-  h1 span{color:var(--ink-subtle)}
-  .lead{font-size:clamp(17px,1.6vw,20px);line-height:1.5;color:var(--ink-muted);max-width:640px;margin:0 0 36px}
-  .cta{display:flex;gap:12px;flex-wrap:wrap}
-  section{padding:96px 0;border-top:1px solid var(--hairline)}
-  .section-head{max-width:640px;margin-bottom:48px}
-  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-hover);margin:0 0 12px}
-  h2{font-size:clamp(30px,3.6vw,40px);line-height:1.15;letter-spacing:-.025em;font-weight:600;margin:0 0 16px}
-  .section-head p{color:var(--ink-subtle);font-size:18px;margin:0}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-  .card{background:var(--surface-1);border:1px solid var(--hairline);border-radius:12px;padding:28px;transition:border-color .15s,background .15s}
-  .card:hover{border-color:var(--hairline-strong);background:var(--surface-2)}
-  .icon{width:36px;height:36px;border-radius:8px;border:1px solid var(--hairline-strong);display:grid;place-items:center;margin-bottom:20px;color:var(--ink-muted)}
-  .icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-  h3{font-size:20px;font-weight:500;letter-spacing:-.015em;margin:0 0 8px}
-  .card p{color:var(--ink-subtle);margin:0;font-size:15px}
-  .feature{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
-  .feature ul{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:14px}
-  .feature li{display:flex;gap:12px;color:var(--ink-muted)}
-  .feature li::before{content:"";flex:none;width:18px;height:18px;margin-top:3px;border-radius:50%;background:rgba(94,106,210,.18);border:1px solid rgba(94,106,210,.5);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 8.2l2.3 2.3 4.7-4.8' stroke='%23828fff' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-size:16px}
-  .panel{background:var(--surface-1);border:1px solid var(--hairline);border-radius:16px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.8)}
-  .panel-bar{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--hairline)}
-  .panel-bar i{width:9px;height:9px;border-radius:50%;background:var(--hairline-strong)}
-  .panel-bar span{margin-left:10px;font-family:var(--mono);font-size:12px;color:var(--ink-tertiary)}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--hairline)}
-  th{color:var(--ink-tertiary);font-weight:500;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
-  td{color:var(--ink-muted);font-family:var(--mono);font-size:12.5px}
-  td:first-child{font-family:var(--sans);color:var(--ink)}
-  tr:last-child td{border-bottom:0}
-  .tag{display:inline-block;padding:2px 8px;border-radius:9999px;font-family:var(--sans);font-size:12px;border:1px solid var(--hairline-strong)}
-  .tag.ok{color:#7ee2a0;border-color:rgba(39,166,68,.45);background:rgba(39,166,68,.1)}
-  .tag.warn{color:#e8c27a;border-color:rgba(232,194,122,.35);background:rgba(232,194,122,.08)}
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
-  .step{padding:24px;border:1px solid var(--hairline);border-radius:12px;background:var(--surface-1)}
-  .step b{display:block;font-family:var(--mono);font-size:12px;color:var(--ink-tertiary);margin-bottom:14px}
-  .step p{margin:6px 0 0;color:var(--ink-subtle);font-size:14.5px}
-  .contact{background:var(--surface-1);border:1px solid var(--hairline);border-radius:16px;padding:56px;display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
-  .contact p{color:var(--ink-subtle);margin:0;max-width:520px}
-  footer{border-top:1px solid var(--hairline);padding:40px 0;color:var(--ink-tertiary);font-size:13.5px}
-  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  footer a:hover{color:var(--ink-muted)}
-  @media (max-width:900px){
-    .grid,.feature{grid-template-columns:1fr}
-    .steps{grid-template-columns:repeat(2,1fr)}
-    .hero{padding:88px 0 72px}
-    section{padding:72px 0}
-  }
-  @media (max-width:560px){
-    .nav ul{display:none}
-    .steps{grid-template-columns:1fr}
-    .contact{padding:32px 24px}
-  }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#060709">
+  <title>LC Post Lab — Game services, all in one place</title>
+  <meta name="description" content="We’re building a game services platform for players, partner shops and studios. One account, on-site provider checks and a shared order from booking to settlement.">
+  <meta property="og:title" content="LC Post Lab — Game services, all in one place">
+  <meta property="og:description" content="A first look at our platform for players, partner shops and game service studios.">
+  <meta property="og:url" content="https://lcpostlab.com">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <script src="./platform.js" defer></script>
 </head>
 <body>
-<header>
-  <div class="wrap nav">
-    <a class="brand" href="#top"><span class="mark">L</span>LC Post Lab</a>
-    <ul>
-      <li><a href="#focus">What we do</a></li>
-      <li><a href="#project">Featured project</a></li>
-      <li><a href="#approach">Approach</a></li>
-    </ul>
-    <a class="btn btn-secondary" href="#contact">Contact</a>
-  </div>
-</header>
-
-<main id="top">
-  <div class="wrap hero">
-    <span class="eyebrow"><span class="dot"></span>Independent product studio</span>
-    <h1>Practical AI tooling for teams that run on <span>speed and accuracy.</span></h1>
-    <p class="lead">LC Post Lab builds workflow automation and visual/OCR operational software for high-frequency service teams — turning screenshots, messages, and spreadsheets into structured, reconciled records.</p>
-    <div class="cta">
-      <a class="btn btn-primary" href="mailto:leo@lcpostlab.com">Get in touch</a>
-      <a class="btn btn-secondary" href="#project">See featured project</a>
-    </div>
-  </div>
-
-  <section id="focus">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="kicker">What we do</p>
-        <h2>Software that removes repetitive operations work.</h2>
-        <p>We focus on tools that fit into how teams already work, rather than forcing them onto a new platform.</p>
+  <a class="skip" href="#main" data-zh="跳至正文">Skip to content</a>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <!-- Icon shapes from Lucide. ISC and MIT licenses in assets/lucide-license.txt -->
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /> <path d="M2 12h20" /></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 7h10v10" /> <path d="M7 17 17 7" /></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16" /> <path d="M4 12h16" /> <path d="M4 19h16" /></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14" /> <path d="m19 12-7 7-7-7" /></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" /> <path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" /> <path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" /></symbol>
+    <symbol id="i-gamepad-2" viewBox="0 0 24 24"><line x1="6" x2="10" y1="11" y2="11" /> <line x1="8" x2="8" y1="9" y2="13" /> <line x1="15" x2="15.01" y1="12" y2="12" /> <line x1="18" x2="18.01" y1="10" y2="10" /> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258q-.01-.075-.017-.151A4 4 0 0 0 17.32 5" /></symbol>
+    <symbol id="i-store" viewBox="0 0 24 24"><path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5" /> <path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244" /> <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" /></symbol>
+    <symbol id="i-monitor-cog" viewBox="0 0 24 24"><path d="M12 17v4" /> <path d="m14.305 7.53.923-.382" /> <path d="m15.228 4.852-.923-.383" /> <path d="m16.852 3.228-.383-.924" /> <path d="m16.852 8.772-.383.923" /> <path d="m19.148 3.228.383-.924" /> <path d="m19.53 9.696-.382-.924" /> <path d="m20.772 4.852.924-.383" /> <path d="m20.772 7.148.924.383" /> <path d="M22 13v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7" /> <path d="M8 21h8" /> <circle cx="18" cy="6" r="3" /></symbol>
+    <symbol id="i-lock-keyhole" viewBox="0 0 24 24"><circle cx="12" cy="16" r="1" /> <rect x="3" y="10" width="18" height="12" rx="2" /> <path d="M7 10V7a5 5 0 0 1 10 0v3" /></symbol>
+    <symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="M12 5v14" /></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /> <path d="m12 5 7 7-7 7" /></symbol>
+    <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76" /> <path d="m16 9-5.5 5.5L8 12" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
+    <symbol id="i-chart-no-axes-combined" viewBox="0 0 24 24"><path d="M12 16v5" /> <path d="M16 14.639V21" /> <path d="M20 10.656V21" /> <path d="m22 3-8.646 8.646a.5.5 0 0 1-.708 0L9.354 8.354a.5.5 0 0 0-.707 0L2 15" /> <path d="M4 18.463V21" /> <path d="M8 14.656V21" /></symbol>
+    <symbol id="i-clipboard-check" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /> <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /> <path d="m9 14 2 2 4-4" /></symbol>
+    <symbol id="i-package-check" viewBox="0 0 24 24"><path d="M12 22V12" /> <path d="m16 17 2 2 4-4" /> <path d="M21 11.127V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.729l7 4a2 2 0 0 0 2 .001l1.32-.753" /> <path d="M3.29 7 12 12l8.71-5" /> <path d="m7.5 4.27 8.997 5.148" /></symbol>
+    <symbol id="i-network" viewBox="0 0 24 24"><rect x="16" y="16" width="6" height="6" rx="1" /> <rect x="2" y="16" width="6" height="6" rx="1" /> <rect x="9" y="2" width="6" height="6" rx="1" /> <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /> <path d="M12 12V8" /></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /> <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /> <rect x="2" y="4" width="20" height="16" rx="2" /></symbol>
+  </defs></svg>
+  <header>
+    <div class="wrap topbar">
+      <a class="brand" href="#top" aria-label="LC Post Lab" translate="no"><img src="./assets/lc.svg" alt="" width="38" height="30">LC Post Lab</a>
+      <nav id="links" aria-label="Main navigation" data-aria-zh="主导航">
+        <a href="#platform" data-zh="平台体验">Platform</a>
+        <a href="#standards" data-zh="商家准入">Provider screening</a>
+        <a href="#about" data-zh="关于我们">About</a>
+      </nav>
+      <div class="actions">
+        <button id="language" type="button" aria-label="切换到中文" hidden><svg class="ic i-globe" aria-hidden="true"><use href="#i-globe"></use></svg> <span lang="zh-CN">中文</span></button>
+        <a class="button small" href="#contact" data-contact="general"><span data-zh="联系我们">Contact us</span><svg class="ic i-arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+        <button id="menu" type="button" aria-controls="links" aria-expanded="false" aria-label="Menu" data-aria-zh="菜单" hidden><svg class="ic i-menu" aria-hidden="true"><use href="#i-menu"></use></svg><svg class="ic i-x" aria-hidden="true"><use href="#i-x"></use></svg></button>
       </div>
-      <div class="grid">
-        <div class="card">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
-          <h3>Practical AI tooling</h3>
-          <p>Applied AI for extraction, classification, and review — with a human check wherever accuracy matters.</p>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap hero-in">
+        <div class="intro">
+          <p class="state"><span class="beacon"></span><span data-zh="平台开发中">Platform in development</span></p>
+          <h1 id="title"><span data-zh="找游戏服务，">Game services,</span><br><span data-zh="一个平台就够">all in one place</span><span class="stop" data-zh="。">.</span></h1>
+          <p class="pitch" data-zh="一次登录，约队友、找教练、复盘对局。&#10;每家商户都要先通过我们的线下实地筛选。">Book a teammate, find a coach or review a match with one account. We’ll visit and screen every provider before they take orders.</p>
+          <div class="hero-links">
+            <a class="button primary" href="#platform"><span data-zh="体验平台">Explore the platform</span><svg class="ic i-arrow-down" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+            <a class="button" href="#contact" data-contact="partner"><span data-zh="洽谈合作">Partner with us</span><svg class="ic i-arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+          </div>
         </div>
-        <div class="card">
-          <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3M7 9h4M7 12h7"/></svg></div>
-          <h3>Visual &amp; OCR operations</h3>
-          <p>Read structured data from screens and images on Android and desktop, and turn it into clean records.</p>
+        <div class="art">
+          <div class="draft" aria-hidden="true">
+            <div class="guides"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="model" aria-hidden="true">
+            <img class="base" src="./assets/base.webp" width="1540" height="1449" alt="" fetchpriority="high">
+            <img class="middle" src="./assets/middle.webp" width="1540" height="1449" alt="" fetchpriority="high">
+            <img class="face" src="./assets/face.webp" width="1540" height="1449" alt="" fetchpriority="high">
+            <span class="glint"></span>
+            <img class="spark" src="./assets/spark.webp" width="1540" height="1449" alt="" fetchpriority="high">
+          </div>
+          <button type="button" class="layers" aria-label="Separate the LC logo layers" data-aria-zh="拆分 LC 标志图层" aria-pressed="false" hidden><svg class="ic i-layers" aria-hidden="true"><use href="#i-layers"></use></svg><span data-zh="分层查看">View layers</span></button>
         </div>
-        <div class="card">
-          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7h11l-3-3M20 17H9l3 3"/><circle cx="4" cy="7" r="0"/><path d="M4 12h16"/></svg></div>
-          <h3>Workflow automation</h3>
-          <p>Connect capture, entry, and reconciliation so records stay consistent across every step of the day.</p>
+      </div>
+    </section>
+    <section class="wrap platform" id="platform" aria-label="Interactive platform preview" data-aria-zh="平台交互预览">
+      <div class="audience" role="tablist" aria-label="Choose a view" data-aria-zh="切换角色">
+        <button id="players" role="tab" aria-controls="work" aria-selected="true" data-role="0">
+          <svg class="ic i-gamepad-2" aria-hidden="true"><use href="#i-gamepad-2"></use></svg><span><strong data-zh="玩家">Players</strong><small data-zh="挑选服务，跟踪进度">Book and track a service</small></span><svg class="ic i-arrow-down" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+        </button>
+        <button id="shops" role="tab" aria-controls="work" aria-selected="false" data-role="1" tabindex="-1">
+          <svg class="ic i-store" aria-hidden="true"><use href="#i-store"></use></svg><span><strong data-zh="合作店铺">Partner shops</strong><small data-zh="渠道接单，匹配工作室">Route orders to studios</small></span><svg class="ic i-arrow-down" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+        </button>
+        <button id="studios" role="tab" aria-controls="work" aria-selected="false" data-role="2" tabindex="-1">
+          <svg class="ic i-monitor-cog" aria-hidden="true"><use href="#i-monitor-cog"></use></svg><span><strong data-zh="游戏工作室">Game studios</strong><small data-zh="买币、履约与结算">Manage supply and delivery</small></span><svg class="ic i-arrow-down" aria-hidden="true"><use href="#i-arrow-down"></use></svg>
+        </button>
+      </div>
+      <div class="work split" id="work" role="tabpanel" aria-labelledby="players">
+        <div class="work-text">
+          <p class="eyebrow"><span data-zh="同一笔订单，三种视角">One order, three views</span><span class="rule"></span></p>
+          <h2 id="role-title">Follow one order from start to finish.</h2>
+          <p class="lead" id="role-text">Choose a service and see how a partner shop and a studio handle the same request. Each step stays attached to one order.</p>
+          <p class="disclaimer"><svg class="ic i-lock-keyhole" aria-hidden="true"><use href="#i-lock-keyhole"></use></svg><span data-zh="仅用模拟数据演示，不会真实下单或付款。">Sample data only. No real bookings or payments.</span></p>
+        </div>
+        <div class="demo">
+          <div class="demo-head">
+            <span><img src="./assets/lc.svg" width="24" height="19" alt=""><b translate="no">LC<span> / </span>024</b><strong id="role-tag"></strong></span>
+            <button type="button" id="reset"><svg class="ic i-rotate-ccw" aria-hidden="true"><use href="#i-rotate-ccw"></use></svg> <span data-zh="重置">Reset</span></button>
+          </div>
+          <div class="track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div id="sample"></div>
+          <p id="updates" class="sr" role="status"></p>
+          <noscript>This preview needs JavaScript. Players choose a service, shops assign a screened studio, and both sides check the same order before settlement. For details, email leo@lcpostlab.com.</noscript>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section id="project">
-    <div class="wrap feature">
-      <div>
-        <p class="kicker">Featured project</p>
-        <h2>Order &amp; settlement workflow automation</h2>
-        <p class="lead" style="font-size:17px;margin:0">A capture-and-reconcile system for teams that process a high volume of orders each day. Screenshots taken on Android or desktop are read automatically, written into structured tables, and checked against settlement records.</p>
-        <ul>
-          <li>Screen capture on Android and desktop, with OCR extraction of key fields</li>
-          <li>Structured entry into shared spreadsheets, with missing fields flagged for review</li>
-          <li>Cross-table reconciliation between order, settlement, and usage records</li>
-          <li>Review-first design: exceptions are surfaced, not silently overwritten</li>
-        </ul>
-      </div>
-      <div class="panel" aria-hidden="true">
-        <div class="panel-bar"><i></i><i></i><i></i><span>reconciliation · sample</span></div>
-        <table>
-          <thead><tr><th>Record</th><th>Source</th><th>Status</th></tr></thead>
-          <tbody>
-            <tr><td>Order #1042</td><td>Android capture</td><td><span class="tag ok">Matched</span></td></tr>
-            <tr><td>Order #1043</td><td>Desktop capture</td><td><span class="tag ok">Matched</span></td></tr>
-            <tr><td>Order #1044</td><td>Android capture</td><td><span class="tag warn">Needs review</span></td></tr>
-            <tr><td>Settlement #221</td><td>Spreadsheet</td><td><span class="tag ok">Matched</span></td></tr>
-            <tr><td>Settlement #222</td><td>Spreadsheet</td><td><span class="tag ok">Matched</span></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <section id="approach">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="kicker">Approach</p>
-        <h2>Built around the real workflow.</h2>
-      </div>
-      <div class="steps">
-        <div class="step"><b>01</b><h3>Observe</h3><p>Map how the team actually handles orders, messages, and records.</p></div>
-        <div class="step"><b>02</b><h3>Capture</h3><p>Collect the data where it already appears — on screens and in chats.</p></div>
-        <div class="step"><b>03</b><h3>Structure</h3><p>Extract fields into consistent, queryable tables.</p></div>
-        <div class="step"><b>04</b><h3>Reconcile</h3><p>Compare records, flag gaps, and keep a clear audit trail.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="wrap">
-      <div class="contact">
+    </section>
+    <section class="standards" id="standards">
+      <div class="wrap split">
         <div>
-          <p class="kicker">Contact</p>
-          <h2 style="margin-bottom:12px">Let’s talk about your workflow.</h2>
-          <p>Tell us where manual work slows your team down. We reply by email.</p>
+          <p class="eyebrow"><span data-zh="商家准入计划">Provider standards</span><span class="rule"></span></p>
+          <h2 data-zh="先到现场，再上平台。">An on-site visit before the first order.</h2>
+          <p class="lead" data-zh="我们会到店铺和工作室，跟着工作人员走一遍接单到交付的全过程。通过线下筛选后，商家才能展示服务、接收订单。">We plan to visit shops and studios to see how they deliver a service. Only providers that pass the on-site review will appear in listings or receive orders.</p>
         </div>
-        <a class="btn btn-primary" href="mailto:leo@lcpostlab.com">leo@lcpostlab.com</a>
+        <div class="criteria">
+          <details open>
+            <summary><span data-zh="谁来提供服务？">Who will deliver the service?</span><svg class="ic i-plus" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+            <p data-zh="到经营现场核对团队、实际服务人员和负责人，确认玩家遇到问题时，谁能接手处理。">We’ll meet the team at its workplace, check who actually takes the bookings and identify who a player can turn to if something goes wrong.</p>
+          </details>
+          <details>
+            <summary><span data-zh="服务内容和承诺一致吗？">What exactly does the player get?</span><svg class="ic i-plus" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+            <p data-zh="请商家演示一次接单到交付的过程，核对服务范围、时长、报价和完成标准。涉及游戏币时，还要核对来源与对应游戏规则。">We’ll ask for a sample session and compare its scope, duration and completion criteria with the quoted offer. For in-game currency, the review also covers sourcing and the game’s rules.</p>
+          </details>
+          <details>
+            <summary><span data-zh="订单有争议，怎么处理？">How will disputes be handled?</span><svg class="ic i-plus" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+            <p data-zh="用一次迟到、取消或记录不符的情况，检查店铺和工作室如何留存凭据、暂停结算、处理反馈并向玩家说明结果。">We’ll walk through a missed session or a disputed record. The team must be able to find the evidence, pause settlement while it investigates and explain the outcome to the player.</p>
+          </details>
+        </div>
       </div>
+    </section>
+    <section class="about wrap split" id="about">
+      <div>
+        <p class="eyebrow"><span data-zh="关于我们">About the lab</span><span class="rule"></span></p>
+        <h2 translate="no">LC Post Lab</h2>
+      </div>
+      <div class="story">
+        <p data-zh="我们从线下游戏工作室出发。玩家问「我的单子到哪了」，店铺要翻聊天记录，前台要查表，服务人员还得补截图。我们想让同一笔订单，在每个人眼里都有一个说得清的进度。">LC Post Lab grew out of hands-on work in game service studios. A simple question from a player, “How’s my order going?”, can send three people looking through chats, screenshots and spreadsheets.</p>
+        <p data-zh="我们的内部工具已经能识别截图、标出异常并回查记录。下一步，我们想为线下游戏工作室做一套完整的线上运营平台，把上游买币、渠道接单、派单和结算连起来，让玩家用一个账号办完从预约到售后的事。">Our internal tools already read screenshots, flag ambiguous entries and check records after saving. We’re building on that work to connect suppliers, partner shops and studios, so players can use one account from the first booking through aftercare.</p>
+      </div>
+    </section>
+    <section class="wrap end" id="contact">
+      <h2 data-zh="聊聊你需要的游戏服务。">Which service are you looking for?</h2>
+      <a class="button primary" href="mailto:leo@lcpostlab.com" data-contact="general"><span data-zh="联系我们">Contact us</span><svg class="ic i-arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+    </section>
+  </main>
+  <footer class="wrap foot">
+    <span translate="no">© 2026 LC Post Lab</span>
+    <a href="mailto:leo@lcpostlab.com" translate="no">leo@lcpostlab.com</a>
+    <a href="#top"><span data-zh="回到顶部">Back to top</span><svg class="ic i-arrow-down" aria-hidden="true"><use href="#i-arrow-down"></use></svg></a>
+  </footer>
+  <dialog id="reach" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <a class="brand" href="#top" translate="no"><img src="./assets/lc.svg" width="32" height="26" alt="">LC Post Lab</a>
+      <button type="button" id="close-dialog" aria-label="Close" data-aria-zh="关闭"><svg class="ic i-x" aria-hidden="true"><use href="#i-x"></use></svg></button>
     </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap foot">
-    <span>© 2026 LC Post Lab · Operated by LongChang Network Technology</span>
-    <a href="mailto:leo@lcpostlab.com">leo@lcpostlab.com</a>
-  </div>
-</footer>
+    <h2 id="dialog-title">Contact us</h2>
+    <p id="dialog-copy"></p>
+    <div class="email"><a translate="no" href="mailto:leo@lcpostlab.com" id="address">leo@lcpostlab.com</a><button id="copy" type="button" aria-label="Copy email address" data-aria-zh="复制邮箱地址"><svg class="ic i-copy" aria-hidden="true"><use href="#i-copy"></use></svg></button></div>
+    <p class="copy-status" role="status"></p>
+    <a id="compose" class="button primary" href="mailto:leo@lcpostlab.com"><span data-zh="打开邮件应用">Open email app</span><svg class="ic i-arrow-up-right" aria-hidden="true"><use href="#i-arrow-up-right"></use></svg></a>
+  </dialog>
 </body>
 </html>
